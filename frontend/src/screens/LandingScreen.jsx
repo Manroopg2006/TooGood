@@ -202,7 +202,7 @@ function TooGoodMascot() {
 }
 
 // ── Combined Landing + Menu Page ──────────────────────────────────────────────
-export default function LandingScreen({ visible, goMenu, startQuiz, completed = [] }) {
+export default function LandingScreen({ visible, goMenu, startQuiz, completed = [], user, openAuth, onSignOut }) {
   const fadeStyle = {
     opacity:       visible ? 1 : 0,
     transform:     visible ? "translateY(0) scale(1)" : "translateY(10px) scale(0.98)",
@@ -367,7 +367,17 @@ export default function LandingScreen({ visible, goMenu, startQuiz, completed = 
             <span style={{ color: P.salmonDark }}>Good?</span>
           </div>
 
-          <div style={{ width: 56 }} />
+          {user ? (
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <span style={{ color: "rgba(255,255,255,0.7)", fontSize: 12, fontFamily: "'Poppins', sans-serif", maxWidth: 150, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{user.display_name || user.email}</span>
+              <button onClick={onSignOut} style={{ background: "transparent", border: `1px solid ${P.salmon}88`, color: P.salmon, borderRadius: 100, padding: "7px 11px", cursor: "pointer", fontSize: 12, fontWeight: 700, fontFamily: "'Poppins', sans-serif" }}>Log out</button>
+            </div>
+          ) : (
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <button onClick={() => openAuth("login")} style={{ background: "none", border: "none", color: "rgba(255,255,255,0.78)", cursor: "pointer", fontSize: 13, fontWeight: 700, fontFamily: "'Poppins', sans-serif" }}>Log in</button>
+              <button onClick={() => openAuth("signup")} style={{ background: P.salmon, border: "none", color: P.navyDark, borderRadius: 100, padding: "8px 13px", cursor: "pointer", fontSize: 12, fontWeight: 800, fontFamily: "'Poppins', sans-serif" }}>Sign up</button>
+            </div>
+          )}
         </nav>
 
         {/* Body */}

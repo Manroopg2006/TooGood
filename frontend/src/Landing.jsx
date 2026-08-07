@@ -1,10 +1,12 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { getQuizQuestions } from "./constants.js";
 import GlobeQuiz from "./GlobeQuiz.jsx";
+import AuthScreen from "./screens/AuthScreen.jsx";
 import LandingScreen from "./screens/LandingScreen.jsx";
 import QuizScreen from "./screens/QuizScreen.jsx";
 import ResultScreen from "./screens/ResultScreen.jsx";
 import PixelProgressBar from "./components/PixelProgressBar.jsx";
+import { getCurrentUser, signOut } from "./lib/api.js";
 
 function pickQuestions(subjectId) {
   return getQuizQuestions(subjectId);
@@ -18,6 +20,8 @@ export default function LearnifyApp() {
   const [score,        setScore]        = useState(0);
   const [visible,      setVisible]      = useState(true);
   const [quizQuestions,setQuizQuestions]= useState([]);
+  const [user,         setUser]         = useState(null);
+  const [authMode,     setAuthMode]     = useState("login");
 
   const [completed, setCompleted] = useState(() => {
     try { return JSON.parse(localStorage.getItem("learnify_completed") || "[]"); }
@@ -31,6 +35,10 @@ export default function LearnifyApp() {
       try { localStorage.setItem("learnify_completed", JSON.stringify(next)); } catch {}
       return next;
     });
+  }, []);
+
+  useEffect(() => {
+    getCurrentUser().then(setUser).catch(() => setUser(null));
   }, []);
 
   const go = useCallback((nextScreen, setup) => {
@@ -52,6 +60,19 @@ export default function LearnifyApp() {
   }, [go, screen]);
 
   const goLanding = useCallback(() => go("landing"), [go]);
+
+  const openAuth = useCallback((mode = "login") => {
+    setAuthMode(mode);
+    go("auth");
+  }, [go]);
+
+  const handleSignOut = useCallback(async () => {
+    try {
+      await signOut();
+    } finally {
+      setUser(null);
+    }
+  }, []);
 
   const startQuiz = useCallback((subj) => {
     if (subj.id === "geography") {
@@ -91,6 +112,19 @@ export default function LearnifyApp() {
           goMenu={goMenu}
           startQuiz={startQuiz}
           completed={completed}
+          user={user}
+          openAuth={openAuth}
+          onSignOut={handleSignOut}
+        />
+      )}
+      {screen === "auth" && (
+        <AuthScreen
+          initialMode={authMode}
+          onBack={goLanding}
+          onAuthenticated={(authenticatedUser) => {
+            setUser(authenticatedUser);
+            goLanding();
+          }}
         />
       )}
       {screen === "quiz" && (
